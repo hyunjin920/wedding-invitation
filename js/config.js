@@ -103,5 +103,8 @@ window.WEDDING = {
 
   // 비워두면 "준비 중"으로 표시됩니다
   snapUrl: "",    // (구글 시트 연결 시에는 안 씀: 청첩장에서 바로 드라이브 폴더로 올라가요)
+  // 스냅 사진 받는 기간 (한국 시간). google/guestbook.gs 의 SNAP_OPEN / SNAP_CLOSE 와 같게 맞춰 주세요.
+  snapOpen: "2027-02-20T00:00:00+09:00",
+  snapClose: "2027-03-06T23:59:59+09:00",
   flowerUrl: "",  // 축하 화환 주문 링크
 };

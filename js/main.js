@@ -202,15 +202,35 @@
       <p class="eng-label">Snap</p>
       <h2 class="title">함께 담아주세요</h2>
       <p class="sub">예식 당일 찍어주신 사진을 올려주시면<br>소중히 간직하겠습니다.</p>
-      ${W.guestbookUrl ? `
+      ${W.guestbookUrl ? snapBox() : `<div class="btn-row"><button class="btn" data-link="snapUrl">사진 올리기</button></div>`}
+    </section>`;
+  const SNAP_MAX = 20;
+  const SNAP_MAX_BYTES = 5 * 1024 * 1024;
+  const snapState = () => {
+    const now = Date.now();
+    if (W.snapOpen && now < new Date(W.snapOpen).getTime()) return "before";
+    if (W.snapClose && now > new Date(W.snapClose).getTime()) return "after";
+    return "open";
+  };
+  const snapBox = () => {
+    const st = snapState();
+    if (st === "before") {
+      const o = new Date(W.snapOpen);
+      return `<div class="snap-box"><button class="btn fill" disabled>사진 올리기</button>
+        <p class="notice">예식 당일(${o.getMonth() + 1}월 ${o.getDate()}일)부터 사진을 올릴 수 있어요.</p></div>`;
+    }
+    if (st === "after") {
+      return `<div class="snap-box"><button class="btn fill" disabled>사진 올리기 마감</button>
+        <p class="notice">사진 올리기가 마감되었어요. 보내주신 사진 모두 감사합니다!</p></div>`;
+    }
+    return `
       <div class="snap-box">
         <input class="field" id="snap-name" maxlength="20" placeholder="이름 (선택)">
         <input type="file" id="snap-file" accept="image/*" multiple hidden>
         <button class="btn fill" data-action="snap-pick" id="snap-btn">사진 올리기</button>
         <p class="notice" id="snap-status">한 번에 ${SNAP_MAX}장까지 올릴 수 있어요.</p>
-      </div>` : `<div class="btn-row"><button class="btn" data-link="snapUrl">사진 올리기</button></div>`}
-    </section>`;
-  const SNAP_MAX = 20;
+      </div>`;
+  };
 
   const flower = () => `
     <section class="fade">
@@ -541,26 +561,32 @@
     const btn = $("#snap-btn"), status = $("#snap-status");
     const name = $("#snap-name").value.trim();
     btn.disabled = true;
-    let ok = 0, fail = 0, limited = false;
+    let ok = 0, fail = 0, limited = false, closed = false;
     for (let i = 0; i < files.length; i++) {
       status.textContent = `${files.length}장 중 ${i + 1}번째 사진을 올리는 중… 화면을 닫지 말아 주세요.`;
       btn.textContent = `올리는 중 (${i + 1}/${files.length})`;
       try {
         const { blob, type } = await shrinkPhoto(files[i]);
-        if (blob.size > 15 * 1024 * 1024) { fail++; continue; }
+        if (blob.size > SNAP_MAX_BYTES) { fail++; continue; }
         const r = await fetch(W.guestbookUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "upload", name, mime: type, data: await toBase64(blob) }),
         }).then((res) => res.json());
         if (r.ok) ok++;
-        else { fail++; if (r.error === "rate_limited") { limited = true; break; } }
+        else {
+          fail++;
+          if (r.error === "rate_limited") { limited = true; break; }
+          if (r.error === "closed") { closed = true; break; }
+        }
       } catch { fail++; }
     }
     btn.disabled = false;
     btn.textContent = "사진 올리기";
-    status.textContent = limited
-      ? `${ok}장을 올렸어요. 지금 사진이 많이 올라오고 있어서, 나머지는 1분 뒤에 다시 올려주세요.`
+    status.textContent = closed
+      ? "지금은 사진을 받는 기간이 아니에요."
+      : limited
+      ?`${ok}장을 올렸어요. 지금 사진이 많이 올라오고 있어서, 나머지는 1분 뒤에 다시 올려주세요.`
       : fail
         ? `${ok}장을 올렸고, ${fail}장은 올리지 못했어요. 잠시 후 다시 시도해 주세요.`
         : `${ok}장이 전달되었어요. 소중한 사진 감사합니다!`;
