@@ -70,7 +70,7 @@ window.WEDDING = {
 
   // 배경음악: music 폴더에 mp3 파일을 넣고 경로를 적으세요 (예: "music/bgm.mp3")
   // 비워두면 음악 버튼이 안 보여요. 하객이 오른쪽 위 버튼을 눌러야 재생돼요.
-  bgm: "",
+  bgm: "music/wedding_invi_background.mp3",  // Pixabay Music (무료 사용 가능)
 
   // 사진 (images 폴더 기준)
   cover: "images/main_film.jpg",     // 시안 1 메인 사진 (이전: images/main.jpg)
