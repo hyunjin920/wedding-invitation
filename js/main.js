@@ -202,8 +202,15 @@
       <p class="eng-label">Snap</p>
       <h2 class="title">함께 담아주세요</h2>
       <p class="sub">예식 당일 찍어주신 사진을 올려주시면<br>소중히 간직하겠습니다.</p>
-      <div class="btn-row"><button class="btn" data-link="snapUrl">사진 올리기</button></div>
+      ${W.guestbookUrl ? `
+      <div class="snap-box">
+        <input class="field" id="snap-name" maxlength="20" placeholder="이름 (선택)">
+        <input type="file" id="snap-file" accept="image/*" multiple hidden>
+        <button class="btn fill" data-action="snap-pick" id="snap-btn">사진 올리기</button>
+        <p class="notice" id="snap-status">한 번에 ${SNAP_MAX}장까지 올릴 수 있어요.</p>
+      </div>` : `<div class="btn-row"><button class="btn" data-link="snapUrl">사진 올리기</button></div>`}
     </section>`;
+  const SNAP_MAX = 20;
 
   const flower = () => `
     <section class="fade">
@@ -487,6 +494,7 @@
     if (el.dataset.gbDel) return openGbDelete(el.dataset.gbDel);
     switch (el.dataset.action) {
       case "gb-more": gbShown += GB_PAGE; return renderGb();
+      case "snap-pick": return $("#snap-file").click();
       case "contact": return openModal(contactHtml());
       case "rsvp": openModal(rsvpHtml()); return bindRsvp();
       case "acc": return el.parentElement.classList.toggle("open");
@@ -502,6 +510,62 @@
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("show"); io.unobserve(en.target); } });
   }, { threshold: 0.12 });
   $$(".fade").forEach((el) => io.observe(el));
+
+  /* ---------- 스냅 사진 올리기 (구글 드라이브 폴더로) ---------- */
+  // 사진은 긴 쪽 2560px JPEG 로 줄여서 보내요 (한 장 약 1MB 안팎)
+  async function shrinkPhoto(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * s);
+      c.height = Math.round(bmp.height * s);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+      if (blob) return { blob, type: "image/jpeg" };
+    } catch { /* 줄이지 못하는 형식이면 원본 그대로 */ }
+    return { blob: file, type: file.type || "image/jpeg" };
+  }
+  const toBase64 = (blob) => new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(",")[1]);
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+
+  const snapFile = $("#snap-file");
+  if (snapFile) snapFile.addEventListener("change", async () => {
+    const files = [...snapFile.files].filter((f) => f.type.startsWith("image/") || !f.type).slice(0, SNAP_MAX);
+    snapFile.value = "";
+    if (!files.length) return;
+    const btn = $("#snap-btn"), status = $("#snap-status");
+    const name = $("#snap-name").value.trim();
+    btn.disabled = true;
+    let ok = 0, fail = 0, limited = false;
+    for (let i = 0; i < files.length; i++) {
+      status.textContent = `${files.length}장 중 ${i + 1}번째 사진을 올리는 중… 화면을 닫지 말아 주세요.`;
+      btn.textContent = `올리는 중 (${i + 1}/${files.length})`;
+      try {
+        const { blob, type } = await shrinkPhoto(files[i]);
+        if (blob.size > 15 * 1024 * 1024) { fail++; continue; }
+        const r = await fetch(W.guestbookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "upload", name, mime: type, data: await toBase64(blob) }),
+        }).then((res) => res.json());
+        if (r.ok) ok++;
+        else { fail++; if (r.error === "rate_limited") { limited = true; break; } }
+      } catch { fail++; }
+    }
+    btn.disabled = false;
+    btn.textContent = "사진 올리기";
+    status.textContent = limited
+      ? `${ok}장을 올렸어요. 지금 사진이 많이 올라오고 있어서, 나머지는 1분 뒤에 다시 올려주세요.`
+      : fail
+        ? `${ok}장을 올렸고, ${fail}장은 올리지 못했어요. 잠시 후 다시 시도해 주세요.`
+        : `${ok}장이 전달되었어요. 소중한 사진 감사합니다!`;
+    if (ok) toast(`사진 ${ok}장이 전달되었어요`);
+  });
 
   /* ---------- 눈 내리는 효과 (메인 화면에서만, 화면 밖이면 멈춤) ---------- */
   (function snow() {

@@ -102,6 +102,6 @@ window.WEDDING = {
   guestbookUrl: "https://script.google.com/macros/s/AKfycbxbV1xlgOwZ6pBZ6lP0-6qi7QF8BTX8sCa-eGu2S8wNAiEn5p7j6JFO7JfWkqxn1qnv/exec",
 
   // 비워두면 "준비 중"으로 표시됩니다
-  snapUrl: "",    // 스냅 사진 업로드 링크 (예: 구글 드라이브 업로드 폼)
+  snapUrl: "",    // (구글 시트 연결 시에는 안 씀: 청첩장에서 바로 드라이브 폴더로 올라가요)
   flowerUrl: "",  // 축하 화환 주문 링크
 };
