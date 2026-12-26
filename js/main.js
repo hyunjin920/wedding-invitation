@@ -503,6 +503,81 @@
   }, { threshold: 0.12 });
   $$(".fade").forEach((el) => io.observe(el));
 
+  /* ---------- 눈 내리는 효과 (메인 화면에서만, 화면 밖이면 멈춤) ---------- */
+  (function snow() {
+    if (!W.snow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sec = $(".cover");
+    const cv = document.createElement("canvas");
+    cv.className = "snow";
+    sec.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    let w = 0, h = 0, running = false;
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = sec.clientWidth; h = sec.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const flake = (anywhere) => ({
+      x: Math.random() * w, y: anywhere ? Math.random() * h : -6,
+      r: 1 + Math.random() * 2.2, v: 0.35 + Math.random() * 0.75,
+      a: Math.random() * Math.PI * 2, o: 0.55 + Math.random() * 0.4,
+    });
+    size();
+    const flakes = Array.from({ length: 45 }, () => flake(true));
+    const tick = () => {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.y += f.v; f.a += 0.012; f.x += Math.sin(f.a) * 0.35;
+        if (f.y > h + 6) Object.assign(f, flake(false));
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${f.o})`;
+        ctx.shadowColor = "rgba(0,0,0,.18)";
+        ctx.shadowBlur = 2;
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    };
+    const snowResize = new ResizeObserver(size);
+    snowResize.observe(sec);
+    const snowView = new IntersectionObserver(([en]) => {
+      const was = running;
+      running = en.isIntersecting;
+      if (running && !was) requestAnimationFrame(tick);
+    });
+    snowView.observe(sec);
+  })();
+
+  /* ---------- 배경음악 (오른쪽 위 버튼으로 켜고 끄기) ---------- */
+  (function bgm() {
+    if (!W.bgm) return;
+    const audio = new Audio(W.bgm);
+    audio.loop = true;
+    audio.volume = 0.5;
+    audio.preload = "none";
+    const btn = document.createElement("button");
+    btn.className = "bgm-btn";
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off-line" d="M3 3l18 18"/></svg>`;
+    const set = (on) => {
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
+    };
+    set(false);
+    document.body.appendChild(btn);
+    btn.addEventListener("click", () => {
+      if (audio.paused) audio.play().then(() => set(true)).catch(() => toast("음악을 재생할 수 없어요"));
+      else { audio.pause(); set(false); }
+    });
+    // 다른 앱으로 나가면 잠시 멈추고, 돌아오면 다시 재생
+    let resume = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !audio.paused) { audio.pause(); resume = true; }
+      else if (!document.hidden && resume) { resume = false; audio.play().catch(() => set(false)); }
+    });
+  })();
+
   /* ---------- 시트에서 받은 연락처·계좌 채우기 (처음 한 번만) ---------- */
   let infoApplied = false;
   function applyInfo(info) {
