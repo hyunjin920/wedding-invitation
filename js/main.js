@@ -103,7 +103,7 @@
       ${W.shuttle && W.shuttle.title ? `
       <div class="shuttle">
         <p class="shuttle-title">${esc(W.shuttle.title)}</p>
-        <p class="shuttle-text pre">${esc(W.shuttle.text)}</p>
+        <p class="shuttle-text pre">${esc(W.shuttle.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p>
       </div>` : ""}
       <iframe class="map" loading="lazy" title="지도"
         src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${v.lat},${v.lng}"></iframe>
@@ -252,6 +252,9 @@
         <button class="btn" data-action="share">링크 복사하기</button>
       </div>
       <p>${esc(W.groom.name)} ♥ ${esc(W.bride.name)}</p>
+      ${document.documentElement.dataset.mode === "senior"
+        ? `<a class="mode-link" href="./">기본 화면으로 보기</a>`
+        : `<a class="mode-link" href="family/">큰 글씨로 보기</a>`}
     </footer>`;
 
   const SENIOR = document.documentElement.dataset.mode === "senior";

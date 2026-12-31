@@ -14,6 +14,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }  /* 숨김 표시된 것은 항상 숨기기 */
 html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg-outer);
@@ -134,8 +135,9 @@ section.soft { background: var(--bg-soft); }
   margin: 20px auto 0; padding: 10px 14px;
   border-radius: 8px; background: rgba(0, 0, 0, .04);
 }
-.shuttle-title { font-size: 12px; letter-spacing: .08em; color: var(--text-soft); }
-.shuttle-text { font-size: 14px; line-height: 1.6; color: var(--text); }
+.shuttle-title { font-size: 15px; font-weight: 700; letter-spacing: .05em; color: var(--text); }
+.shuttle-text { font-size: 15px; line-height: 1.6; color: var(--text); }
+.shuttle-text b { font-weight: 400; }  /* 기본형은 굵게 안 함 (어르신용만 굵게: senior.css) */
 .map {
   width: calc(100% + 56px);
   margin: 24px -28px 0;
@@ -217,6 +219,13 @@ textarea.field { resize: none; height: 90px; line-height: 1.6; }
 
 /* ---------- 마무리 ---------- */
 .footer { padding: 56px 28px 72px; text-align: center; color: var(--text-soft); font-size: 13px; }
+/* 큰 글씨 ↔ 기본 화면 전환 링크 */
+.mode-link {
+  display: inline-block; margin-top: 18px; padding: 4px 2px;
+  font-size: 13px; color: var(--text-soft);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+[data-mode="senior"] .mode-link { font-size: 16px; }
 
 /* ---------- 사진 크게 보기 ---------- */
 .lightbox {
