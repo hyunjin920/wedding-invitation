@@ -105,8 +105,7 @@
         <p class="shuttle-title">${esc(W.shuttle.title)}</p>
         <p class="shuttle-text pre">${esc(W.shuttle.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p>
       </div>` : ""}
-      <iframe class="map" loading="lazy" title="지도"
-        src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${v.lat},${v.lng}"></iframe>
+      <div class="map" id="map" data-osm="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${v.lat},${v.lng}"></div>
       <div class="map-btns">
         <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a>
         <a href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a>
@@ -606,6 +605,36 @@
   });
 
   /* ---------- 눈 내리는 효과 (메인 화면에서만, 화면 밖이면 멈춤) ---------- */
+  /* ---------- 오시는 길 지도: 카카오맵 (안 되면 기본 지도로) ---------- */
+  (function map() {
+    const box = $("#map");
+    if (!box) return;
+    const osm = () => {
+      box.innerHTML = `<iframe class="map-frame" loading="lazy" title="지도" src="${box.dataset.osm}"></iframe>`;
+    };
+    if (!W.kakaoMapKey) return osm();
+    const s = document.createElement("script");
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(W.kakaoMapKey)}&autoload=false`;
+    s.onerror = osm;
+    s.onload = () => {
+      if (!window.kakao || !kakao.maps) return osm();
+      kakao.maps.load(() => {
+        try {
+          const pos = new kakao.maps.LatLng(W.venue.lat, W.venue.lng);
+          const m = new kakao.maps.Map(box, { center: pos, level: 3 });
+          // 화면을 내리다가 지도가 끌려가지 않도록, 지도 끌기는 막고 +/- 버튼으로만 확대해요
+          m.setDraggable(false);
+          m.setZoomable(false);
+          m.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+          new kakao.maps.Marker({ map: m, position: pos });
+          // 지도 크기가 바뀌어도(화면 회전 등) 웨딩홀이 가운데 오도록
+          new ResizeObserver(() => { m.relayout(); m.setCenter(pos); }).observe(box);
+        } catch { osm(); }
+      });
+    };
+    document.head.appendChild(s);
+  })();
+
   (function snow() {
     if (!W.snow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const sec = $(".cover");

@@ -33,6 +33,10 @@ window.WEDDING = {
     lng: 127.1114555,
   },
 
+  // 카카오맵 JavaScript 키 (공개용 키예요. 카카오 개발자 사이트에 등록한 주소에서만 동작해요)
+  // 비워두면 기본 지도(OpenStreetMap)가 나와요
+  kakaoMapKey: "5f585ad8169cbd6a7bb1e505e8e56e01",
+
   // 오시는 길 맨 위에 강조해서 보여주는 셔틀버스 안내 (빈칸 "" 으로 두면 안 보여요)
   shuttle: {
     title: "셔틀버스",
