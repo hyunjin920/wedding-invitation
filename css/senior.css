@@ -4,7 +4,7 @@
    - 버튼과 누르는 곳을 크게
    ============================================================ */
 html[data-mode="senior"] {
-  --font: "Noto Sans KR", sans-serif;   /* 획이 또렷한 고딕체 */
+  --font: "Gowun Dodum", sans-serif;    /* 기본 청첩장과 같은 글씨체 (이전: "Noto Sans KR" 본고딕) */
   --text: #1f1f1f;
   --text-soft: #4d4d4d;
   --accent: #2b2b2b;
@@ -56,6 +56,7 @@ html[data-mode="senior"] {
 [data-mode="senior"] .shuttle-title { font-size: 21px; }
 [data-mode="senior"] .shuttle-text { font-size: 20px; }
 [data-mode="senior"] .shuttle-text b { font-weight: 700; }
+[data-mode="senior"] .transport dd b { font-weight: 700; color: var(--text); }
 [data-mode="senior"] .map-btns { gap: 10px; }
 [data-mode="senior"] .map-btns a,
 [data-mode="senior"] .map-btns button { font-size: 18px; padding: 14px 0; border-color: var(--line); }

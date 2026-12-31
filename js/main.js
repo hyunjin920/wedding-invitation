@@ -113,7 +113,7 @@
         <button data-copy="${esc(v.address)}" style="grid-column: span 2">주소 복사하기</button>
       </div>
       <div class="transport">
-        ${W.transport.map((t) => `<dl><dt>${esc(t.title)}</dt>${t.lines.map((l) => `<dd>${esc(l)}</dd>`).join("")}</dl>`).join("")}
+        ${W.transport.map((t) => `<dl><dt>${esc(t.title)}</dt>${t.lines.map((l) => `<dd>${esc(l).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</dd>`).join("")}</dl>`).join("")}
       </div>
     </section>`;
   };
@@ -677,8 +677,7 @@
       else { audio.pause(); set(false); }
     });
 
-    // 자동재생: 열자마자 바로 틀어 보고, 브라우저가 막으면(대부분의 휴대폰)
-    // 화면을 처음 터치하는 순간 재생해요. (소리 나는 자동재생은 브라우저가 막기 때문)
+    // 음악은 화면을 처음 터치하는 순간 재생돼요.
     // (스크롤·밀기는 브라우저가 '터치'로 인정하지 않아서, 톡 누르는 순간에만 시작돼요)
     const kick = ["pointerup", "touchend", "click", "keydown"];
     const hint = document.createElement("div");
@@ -692,11 +691,10 @@
       if (userChose || btn.contains(e.target)) { stopKick(); return; }
       audio.play().then(() => { set(true); stopKick(); }).catch(() => {});
     }
-    audio.play().then(() => set(true)).catch(() => {
-      kick.forEach((ev) => document.addEventListener(ev, onFirstTouch, true));
-      document.body.appendChild(hint);
-      setTimeout(() => hint.classList.add("hide"), 6000);  // 6초 뒤 안내 문구는 사라져요 (터치하면 재생은 계속 돼요)
-    });
+    // 열자마자 틀지 않고, 화면을 처음 톡 누르는 순간 재생해요 (모든 기기 똑같이)
+    kick.forEach((ev) => document.addEventListener(ev, onFirstTouch, true));
+    document.body.appendChild(hint);
+    setTimeout(() => hint.classList.add("hide"), 6000);  // 6초 뒤 안내 문구는 사라져요 (터치하면 재생은 계속 돼요)
     // 다른 앱으로 나가면 잠시 멈추고, 돌아오면 다시 재생
     let resume = false;
     document.addEventListener("visibilitychange", () => {

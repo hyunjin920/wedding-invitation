@@ -154,6 +154,7 @@ section.soft { background: var(--bg-soft); }
 .transport dt { font-weight: 700; margin-bottom: 4px; font-size: 14px; color: var(--accent); }
 .transport dd { font-family: "Hahmlet", serif; font-size: 13px; line-height: 1.7; position: relative; padding-left: 12px; margin-bottom: 6px; }
 .transport dd:last-child { margin-bottom: 0; }
+.transport dd b { font-weight: 700; }  /* config.js 에서 ** ** 로 감싼 부분 */
 .transport dd::before { content: "·"; position: absolute; left: 0; color: var(--accent); }
 
 /* ---------- 갤러리 ---------- */
