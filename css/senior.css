@@ -63,6 +63,11 @@ html[data-mode="senior"] {
 
 /* 갤러리: 한 줄에 2장씩 크게 */
 [data-mode="senior"] .gallery { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* 사진 더보기 버튼: 살짝 음영을 줘서 눈에 띄게 */
+[data-mode="senior"] [data-action="more"] {
+  background: rgba(0, 0, 0, .05);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .10);
+}
 
 /* 방명록 */
 [data-mode="senior"] .gb-row { grid-template-columns: 1fr; }

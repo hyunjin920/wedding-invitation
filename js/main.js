@@ -118,7 +118,8 @@
     </section>`;
   };
 
-  const SHOW = 9;
+  // 처음에 보여줄 사진 수: 기본은 한 줄 3장 × 3줄 = 9장, 어르신용은 한 줄 2장 × 4줄 = 8장
+  const SHOW = document.documentElement.dataset.mode === "senior" ? 8 : 9;
   const gallery = () => `
     <section class="fade">
       <p class="eng-label">Gallery</p>
