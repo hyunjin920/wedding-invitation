@@ -261,7 +261,8 @@
   $("#app").innerHTML = (SENIOR
     // 어르신용(family/): 갤러리 → 오시는 길, 마음 전하실 곳 → 방명록, 사진 올리기 없음
     ? [cover(), greeting(), calendar(), gallery(), location(), accountSlot, guestbook(), footer()]
-    : [cover(), greeting(), calendar(), location(), gallery(), guestbook(), accountSlot, snap(), footer(),
+    // 기본: 방명록은 더보기로 길어질 수 있어서 맨 아래에
+    : [cover(), greeting(), calendar(), location(), gallery(), snap(), accountSlot, guestbook(), footer(),
     // 다시 넣으려면 (원하는 자리에 추가):
     //   중간 사진 middle(),   참석 의사 rsvp(),   타임라인 timeline(),   축하 화환 flower(),
       ]).join("");
