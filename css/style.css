@@ -277,6 +277,16 @@ textarea.field { resize: none; height: 90px; line-height: 1.6; }
 .bgm-btn.on svg { animation: bgm-pulse 2.4s ease-in-out infinite; }
 @keyframes bgm-pulse { 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .bgm-btn.on svg { animation: none; } }
+/* 음악 안내 말풍선 (버튼 왼쪽) */
+.bgm-hint {
+  position: fixed; top: 19px; z-index: 30;
+  right: calc(max(14px, calc(50% - 215px + 14px)) + 46px);
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(40, 40, 40, .78); color: #fff;
+  font-size: 12px; line-height: 1.6; white-space: nowrap;
+  pointer-events: none; transition: opacity .6s;
+}
+.bgm-hint.hide { opacity: 0; }
 
 /* ---------- 알림 ---------- */
 .toast {

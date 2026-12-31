@@ -670,14 +670,23 @@
 
     // 자동재생: 열자마자 바로 틀어 보고, 브라우저가 막으면(대부분의 휴대폰)
     // 화면을 처음 터치하는 순간 재생해요. (소리 나는 자동재생은 브라우저가 막기 때문)
-    const kick = ["pointerup", "touchend", "keydown"];
-    const stopKick = () => kick.forEach((ev) => document.removeEventListener(ev, onFirstTouch, true));
+    // (스크롤·밀기는 브라우저가 '터치'로 인정하지 않아서, 톡 누르는 순간에만 시작돼요)
+    const kick = ["pointerup", "touchend", "click", "keydown"];
+    const hint = document.createElement("div");
+    hint.className = "bgm-hint";
+    hint.textContent = "화면을 톡 누르면 음악이 나와요 ♪";
+    const stopKick = () => {
+      kick.forEach((ev) => document.removeEventListener(ev, onFirstTouch, true));
+      hint.remove();
+    };
     function onFirstTouch(e) {
       if (userChose || btn.contains(e.target)) { stopKick(); return; }
       audio.play().then(() => { set(true); stopKick(); }).catch(() => {});
     }
     audio.play().then(() => set(true)).catch(() => {
       kick.forEach((ev) => document.addEventListener(ev, onFirstTouch, true));
+      document.body.appendChild(hint);
+      setTimeout(() => hint.classList.add("hide"), 6000);  // 6초 뒤 안내 문구는 사라져요 (터치하면 재생은 계속 돼요)
     });
     // 다른 앱으로 나가면 잠시 멈추고, 돌아오면 다시 재생
     let resume = false;

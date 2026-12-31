@@ -21,8 +21,8 @@ html[data-mode="senior"] {
 [data-mode="senior"] .notice { font-size: 16px; color: var(--text-soft); }
 
 /* 버튼: 손가락으로 누르기 쉽게 */
-[data-mode="senior"] .btn { font-size: 19px; padding: 12px 28px; min-height: 52px; border-width: 1.5px; }
-[data-mode="senior"] .btn.small { font-size: 17px; padding: 8px 18px; min-height: 44px; }
+[data-mode="senior"] .btn { font-size: 19px; padding: 8px 28px; min-height: 52px; border-width: 1.5px; }
+[data-mode="senior"] .btn.small { font-size: 17px; padding: 8px 18px; min-height: 42px; }
 
 /* 메인 */
 [data-mode="senior"] .cover-date { font-size: 17px; letter-spacing: .15em; color: var(--text-soft); }
@@ -85,3 +85,4 @@ html[data-mode="senior"] {
 [data-mode="senior"] .footer { font-size: 17px; }
 [data-mode="senior"] .toast { font-size: 17px; padding: 14px 24px; }
 [data-mode="senior"] .bgm-btn { width: 46px; height: 46px; }
+[data-mode="senior"] .bgm-hint { top: 22px; right: calc(max(14px, calc(50% - 215px + 14px)) + 54px); font-size: 15px; }
