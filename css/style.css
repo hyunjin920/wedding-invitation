@@ -129,6 +129,13 @@ section.soft { background: var(--bg-soft); }
 
 /* ---------- 오시는 길 ---------- */
 .venue-name { font-size: 17px; }
+/* 셔틀버스 강조 상자 */
+.shuttle {
+  margin: 20px auto 0; padding: 10px 14px;
+  border-radius: 8px; background: rgba(0, 0, 0, .04);
+}
+.shuttle-title { font-size: 12px; letter-spacing: .08em; color: var(--text-soft); }
+.shuttle-text { font-size: 14px; line-height: 1.6; color: var(--text); }
 .map {
   width: calc(100% + 56px);
   margin: 24px -28px 0;

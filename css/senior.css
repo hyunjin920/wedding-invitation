@@ -52,6 +52,9 @@ html[data-mode="senior"] {
 /* 오시는 길 */
 [data-mode="senior"] .venue-name { font-size: 23px; font-weight: 700; }
 [data-mode="senior"] .map { height: 280px; }
+[data-mode="senior"] .shuttle { padding: 12px 16px; background: rgba(0, 0, 0, .05); }
+[data-mode="senior"] .shuttle-title { font-size: 16px; }
+[data-mode="senior"] .shuttle-text { font-size: 19px; font-weight: 500; }
 [data-mode="senior"] .map-btns { gap: 10px; }
 [data-mode="senior"] .map-btns a,
 [data-mode="senior"] .map-btns button { font-size: 18px; padding: 14px 0; border-color: var(--line); }

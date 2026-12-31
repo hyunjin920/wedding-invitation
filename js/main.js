@@ -100,6 +100,11 @@
       <h2 class="title">오시는 길</h2>
       <p class="venue-name">${esc(v.name)} ${esc(v.hall)}</p>
       <p class="sub">${esc(v.address)}<br>Tel. <a href="tel:${esc(v.tel)}">${esc(v.tel)}</a></p>
+      ${W.shuttle && W.shuttle.title ? `
+      <div class="shuttle">
+        <p class="shuttle-title">${esc(W.shuttle.title)}</p>
+        <p class="shuttle-text pre">${esc(W.shuttle.text)}</p>
+      </div>` : ""}
       <iframe class="map" loading="lazy" title="지도"
         src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${v.lat},${v.lng}"></iframe>
       <div class="map-btns">
