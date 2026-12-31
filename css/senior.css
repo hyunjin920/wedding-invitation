@@ -4,7 +4,7 @@
    - 버튼과 누르는 곳을 크게
    ============================================================ */
 html[data-mode="senior"] {
-  --font: "Gowun Dodum", sans-serif;    /* 기본 청첩장과 같은 글씨체 (이전: "Noto Sans KR" 본고딕) */
+  --font: "Noto Sans KR", sans-serif;   /* 획이 또렷한 본고딕 (고운돋움은 가독성이 떨어져서 되돌림) */
   --text: #1f1f1f;
   --text-soft: #4d4d4d;
   --accent: #2b2b2b;
