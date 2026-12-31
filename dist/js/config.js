@@ -89,7 +89,7 @@ window.WEDDING = {
 "images/7-1.jpg",
 "images/8.jpg",
 "images/9.jpg",
-"images/10.jpg"
+"images/10-1.jpg"
   ],
 
   timeline: [
