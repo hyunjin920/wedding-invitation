@@ -248,12 +248,15 @@
       <p>${esc(W.groom.name)} ♥ ${esc(W.bride.name)}</p>
     </footer>`;
 
-  $("#app").innerHTML = [
-    cover(), greeting(), calendar(), location(), gallery(),
-    guestbook(), `<div id="account-slot">${account()}</div>`, snap(), footer(),
+  const SENIOR = document.documentElement.dataset.mode === "senior";
+  const accountSlot = `<div id="account-slot">${account()}</div>`;
+  $("#app").innerHTML = (SENIOR
+    // 어르신용(family/): 갤러리 → 오시는 길, 마음 전하실 곳 → 방명록, 사진 올리기 없음
+    ? [cover(), greeting(), calendar(), gallery(), location(), accountSlot, guestbook(), footer()]
+    : [cover(), greeting(), calendar(), location(), gallery(), guestbook(), accountSlot, snap(), footer(),
     // 다시 넣으려면 (원하는 자리에 추가):
     //   중간 사진 middle(),   참석 의사 rsvp(),   타임라인 timeline(),   축하 화환 flower(),
-  ].join("");
+      ]).join("");
 
   /* ---------- 공통 도구 ---------- */
   let toastTimer;
@@ -608,9 +611,11 @@
       cv.width = w * dpr; cv.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    // 눈송이 크기: 어르신용(family/)은 1.4배 크게
+    const flakeScale = document.documentElement.dataset.mode === "senior" ? 1.4 : 1;
     const flake = (anywhere) => ({
       x: Math.random() * w, y: anywhere ? Math.random() * h : -6,
-      r: 1 + Math.random() * 2.2, v: 0.35 + Math.random() * 0.75,
+      r: (1 + Math.random() * 2.2) * flakeScale, v: 0.35 + Math.random() * 0.75,
       a: Math.random() * Math.PI * 2, o: 0.55 + Math.random() * 0.4,
     });
     size();
@@ -646,7 +651,7 @@
     const audio = new Audio(W.bgm);
     audio.loop = true;
     audio.volume = 0.5;
-    audio.preload = "none";
+    audio.preload = "auto";
     const btn = document.createElement("button");
     btn.className = "bgm-btn";
     btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off-line" d="M3 3l18 18"/></svg>`;
@@ -656,9 +661,23 @@
     };
     set(false);
     document.body.appendChild(btn);
+    let userChose = false;  // 손님이 버튼으로 직접 켜거나 끈 뒤에는 자동재생하지 않아요
     btn.addEventListener("click", () => {
+      userChose = true;
       if (audio.paused) audio.play().then(() => set(true)).catch(() => toast("음악을 재생할 수 없어요"));
       else { audio.pause(); set(false); }
+    });
+
+    // 자동재생: 열자마자 바로 틀어 보고, 브라우저가 막으면(대부분의 휴대폰)
+    // 화면을 처음 터치하는 순간 재생해요. (소리 나는 자동재생은 브라우저가 막기 때문)
+    const kick = ["pointerup", "touchend", "keydown"];
+    const stopKick = () => kick.forEach((ev) => document.removeEventListener(ev, onFirstTouch, true));
+    function onFirstTouch(e) {
+      if (userChose || btn.contains(e.target)) { stopKick(); return; }
+      audio.play().then(() => { set(true); stopKick(); }).catch(() => {});
+    }
+    audio.play().then(() => set(true)).catch(() => {
+      kick.forEach((ev) => document.addEventListener(ev, onFirstTouch, true));
     });
     // 다른 앱으로 나가면 잠시 멈추고, 돌아오면 다시 재생
     let resume = false;
